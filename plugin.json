@@ -1,0 +1,18 @@
+{
+  "name": "codex-coder",
+  "displayName": "Codex Coder",
+  "description": "Automatically delegates coding tasks (code analysis, refactoring, editing, testing, and review) to local Codex CLI while keeping orchestration, planning, verification, and non-coding tasks in Antigravity.",
+  "version": "1.0.0",
+  "logo": "assets/logo.png",
+  "author": {
+    "name": "Deng-4o",
+    "url": "https://github.com/Deng-4o"
+  },
+  "repository": "https://github.com/Deng-4o/codex-coder",
+  "homepage": "https://github.com/Deng-4o/codex-coder",
+  "suggestedPrompts": [
+    "帮我分析当前项目的核心架构和潜在代码问题",
+    "用 Codex 重构指定模块并补齐单元测试",
+    "对当前未提交的代码改动做一次 Codex 代码审查"
+  ]
+}
