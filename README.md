@@ -2,6 +2,10 @@
   <img src="assets/logo.png" alt="Codex Coder Logo" width="128" height="128" />
 </p>
 
+<p align="center">
+  <strong>English</strong> | <a href="README.zh-CN.md">简体中文</a>
+</p>
+
 # Codex Coder
 
 An **Antigravity** plugin that turns Antigravity into your orchestrator, planner, and verifier while automatically delegating **coding tasks only** to your local **OpenAI Codex CLI** (`codex exec` / `resume` / `review`).
@@ -67,7 +71,8 @@ Just chat with Antigravity normally:
 ```text
 codex-coder/
 ├── plugin.json              # Antigravity plugin manifest
-├── README.md                # Documentation
+├── README.md                # Documentation (English)
+├── README.zh-CN.md          # Documentation (简体中文)
 ├── LICENSE                  # MIT License
 ├── assets/
 │   └── logo.png             # 512x512 transparent plugin icon
