@@ -60,11 +60,11 @@ npx skills add Deng-4o/codex-coder --skill codex-exec
 
 Just chat with Antigravity normally:
 
-- **Non-coding tasks** (e.g., *"帮我润色这段邮件"*, *"查一下这个库的文档"*) → Handled directly by Antigravity.
-- **Coding tasks** (e.g., *"分析 auth 模块的竞态问题"*, *"重构支付模块并补齐单元测试"*) → Automatically routed to `codex exec`, then verified and summarized by Antigravity.
+- **Non-coding tasks** (e.g., *"Polish this email for me"*, *"Look up the docs for this library"*) → Handled directly by Antigravity.
+- **Coding tasks** (e.g., *"Investigate the race condition in the auth module"*, *"Refactor the payments module and add unit tests"*) → Automatically routed to `codex exec`, then verified and summarized by Antigravity.
 - **Override model or reasoning effort inline**:
-  - *"用 `xhigh` 推理帮我重构这个状态机"*
-  - *"用 `gpt-5.4` 帮我审查当前未提交改动"*
+  - *"Refactor this state machine using `xhigh` reasoning"*
+  - *"Review my uncommitted changes with `gpt-5.4`"*
 
 ## Repository Structure
 
