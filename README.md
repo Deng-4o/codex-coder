@@ -6,81 +6,89 @@
   <strong>English</strong> | <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-# Codex Coder
+# Codex Coder v2.0.0
 
-An **Antigravity** plugin that turns Antigravity into your orchestrator, planner, and verifier while automatically delegating **coding tasks only** to your local **OpenAI Codex CLI** (`codex exec` / `resume` / `review`).
+Codex Coder pairs **Antigravity** with your local **OpenAI Codex CLI**. Antigravity handles everyday questions and drafts engineering designs. Codex reviews those drafts before you approve them and handles coding, tests and code reviews. You can also ask Codex for an independent opinion or critique on any topic.
 
-## Features
+## How requests are routed
 
-- **Strict Division of Labor**:
-  - **Codex CLI handles coding tasks**: Deep codebase analysis, bug investigation, feature implementation, refactoring, automated tests, and code reviews (`codex exec review`).
-  - **Antigravity handles everything else**: Conversation, requirement clarification, planning, documentation, web search, browser tasks, system operations, plus lightweight `git diff` & test verification.
-  - Antigravity never directly edits project source code files while this plugin is enabled.
-- **Zero-Popup Defaults**:
-  - **Model**: Inherits `~/.codex/config.toml` by default; overrides with `-m` or `-p` only when you explicitly ask.
-  - **Reasoning Effort (`model_reasoning_effort`)**: Selected automatically by task complexity (`medium` / `high` / `xhigh`), with any explicit request in chat always taking precedence.
-- **Tiered Safety & Confirmation**:
-  - Read-only analysis & reviews run with `-s read-only`.
-  - Clear small/medium edits run with `-s workspace-write`.
-  - Large refactors or ambiguous requests pause for a brief plan approval before writing.
-  - Strictly forbids `--dangerously-bypass-approvals-and-sandbox`.
-- **Per-Task Session Continuity & Auto-Fix Loop**:
-  - Reuses the active Codex `session_id` via `codex exec resume` for follow-ups and fixes within the same task; opens a fresh session for new unrelated tasks.
-  - Verifies `git diff` and tests after edits, automatically retrying up to 2 rounds on failures before reporting back concisely.
-- **Live One-Click Toggle**: Turn the entire routing rule and skill on or off anytime from Antigravity's Customizations UI without restarting.
+The [routing rule](rules/AGENTS.md) chooses a path for each part of a request.
 
-## Prerequisites
+| Route | When it runs | Try asking |
+| --- | --- | --- |
+| Antigravity alone | Everyday discussion, technical Q&A, fact and doc lookups, library and architecture comparisons without a design brief, short explanations of local code, writing, translation, summaries, requirements interviews, browser and macOS tasks | “Compare polling and webhooks for an offline client.” |
+| [`codex-discuss`](skills/codex-discuss/SKILL.md) | For engineering and architecture specs, Codex gives Antigravity's v1 a read-only red-team review in the same turn. On any topic, ask Codex for a blind assessment of an open question or a critique of a draft or idea. | “Design a migration to webhooks with rollback steps and acceptance tests.” |
+| [`codex-exec`](skills/codex-exec/SKILL.md) | Deep code analysis, bug diagnosis, implementation, refactoring, behavior-defining configuration and rules, automated tests, Git reviews and approved designs | “Trace duplicate webhook deliveries, fix the retry logic and add a regression test.” |
 
-- [OpenAI Codex CLI](https://github.com/openai/codex) installed locally (`codex-cli >= 0.172.0` recommended) and authenticated (`codex login`).
-- Default model configured in `~/.codex/config.toml` (optional, used automatically unless overridden in chat).
+File purpose determines who edits it. Antigravity can edit Planning Artifacts at `<appDataDir>/brain/<conversation-id>/*.md` and purely explanatory docs unless delegated. It sends project source, tests, schemas, engineering and plugin configuration, agent rules and skill definitions to `codex-exec` unless you explicitly request a bypass for a specific edit. It checks `git diff` and test results before reporting.
 
 ## Installation
 
-### Option 1: Antigravity CLI (Recommended)
+Install and authenticate [OpenAI Codex CLI](https://github.com/openai/codex) locally (`codex-cli >= 0.172.0` recommended). Run `codex login` yourself if needed. For the full plugin, install Antigravity and choose one method below.
+
+### Antigravity CLI (recommended)
 
 ```bash
 agy plugin install https://github.com/Deng-4o/codex-coder
 ```
 
-### Option 2: Manual Git Clone
+### Manual installation
+
+Clone into the global plugins directory if the destination is empty.
 
 ```bash
 git clone https://github.com/Deng-4o/codex-coder.git ~/.gemini/config/plugins/codex-coder
 ```
 
-Antigravity automatically discovers global plugins under `~/.gemini/config/plugins/`. The plugin loads automatically and takes effect from your next turn.
+Enable or disable Codex Coder in Antigravity's **Customizations**. Check `agy plugin list --json` for version `2.0.0`, both skills and `AGENTS.md`.
 
-### Option 3: Install Only the `codex-exec` Skill (Other Agent Tools)
+### Standalone skills
+
+With Node.js and `npx` available, run either or both commands in a compatible agent tool.
 
 ```bash
 npx skills add Deng-4o/codex-coder --skill codex-exec
+npx skills add Deng-4o/codex-coder --skill codex-discuss
 ```
 
-## Usage & Overrides
+Standalone installation supplies the selected runbooks. Automatic three-way routing requires the plugin rule. The full discussion workflow uses Antigravity's `search_web` and Planning Artifacts. Install both skills for the design-to-code handoff.
 
-Just chat with Antigravity normally:
+## From a question to an approved design
 
-- **Non-coding tasks** (e.g., *"Polish this email for me"*, *"Look up the docs for this library"*) → Handled directly by Antigravity.
-- **Coding tasks** (e.g., *"Investigate the race condition in the auth module"*, *"Refactor the payments module and add unit tests"*) → Automatically routed to `codex exec`, then verified and summarized by Antigravity.
-- **Override model or reasoning effort inline**:
-  - *"Refactor this state machine using `xhigh` reasoning"*
-  - *"Review my uncommitted changes with `gpt-5.4`"*
+1. **Draft first or request a blind assessment** — Antigravity inspects the repository, checks authoritative external docs when needed and drafts v1. In the same turn it sends the complete draft straight to Codex for adversarial review. Everyday discussions stay with Antigravity unless you ask for Codex's view. Codex assesses open questions independently, without seeing Antigravity's conclusions. You can also request a blind assessment or ask Codex to challenge your draft.
+2. **Check evidence** — For external SDKs or standards, Codex reviews the draft with `-c 'web_search="live"'`. Blind consultations run Antigravity's `search_web` and Codex's live search in parallel. Purely internal reasoning skips both searches and the live override.
+3. **Resolve differences** — Discussions use `-s read-only` with `-C "<project_dir>"` for project work or `-C /tmp` for unrelated topics. Light checks and straightforward single-module critiques take one round. Complex discussions resume only for disputed facts, competing architectures or unresolved trade-offs after a core redesign. Stop at agreement or three rounds total.
+4. **Review the result** — Non-design consultations end with a 3–5 line summary. Engineering designs include a seven-section specification recording revisions from the critique or independent comparison, rejected options and open trade-offs. Long designs go into a Planning Artifact.
+5. **Approve to implement** — Even if you ask for design and implementation together, coding waits for your explicit approval. A **fresh `codex exec -s workspace-write` session** receives final Sections 1–6, resolved decisions and acceptance criteria. No repeat plan approval is needed.
 
-## Repository Structure
+## Coding and verification
+
+- Read-only analysis and `codex exec review` run directly. Codex uses `-s workspace-write` for clearly specified edits. Antigravity clarifies missing requirements first and seeks approval for new designs.
+- Antigravity checks the diff, new files and relevant tests. It resumes the coding session for up to two automatic repair rounds. If the design no longer holds, affected edits pause for your confirmation. Unrelated tasks start fresh sessions.
+- The default model and profile come from `~/.codex/config.toml`. Request a model (`-m`) or profile (`-p`) in chat to override them. Effort is automatic. `medium` covers quick checks and small edits, `high` covers standard work and design proposals, and `xhigh` covers system-level changes or deep disagreement. Designs always use `high` or `xhigh`. Try “Use `xhigh` to analyze this concurrency bug.”
+- For current SDK or API documentation, coding can also enable `-c 'web_search="live"'`. Discussion and coding results use separate files, `/tmp/codex-discuss-last-msg.txt` and `/tmp/codex-last-msg.txt`.
+
+### If the terminal cannot find Codex
+
+Antigravity tries its standard terminal sandbox first. If access to `~/.codex`, external binaries or the network is blocked, the skill retries the same direct command with `BypassSandbox: true` and an identical `toolSummary`. Codex's own filesystem sandbox stays in force. Neither skill uses `--dangerously-bypass-approvals-and-sandbox`.
+
+## Repository structure
 
 ```text
 codex-coder/
-├── plugin.json              # Antigravity plugin manifest
-├── README.md                # Documentation (English)
-├── README.zh-CN.md          # Documentation (简体中文)
-├── LICENSE                  # MIT License
+├── plugin.json
+├── README.md
+├── README.zh-CN.md
+├── LICENSE
 ├── assets/
-│   └── logo.png             # 512x512 transparent plugin icon
+│   └── logo.png
 ├── rules/
-│   └── AGENTS.md            # Always-on routing rule (scoped to plugin enablement)
+│   └── AGENTS.md
 └── skills/
+    ├── codex-discuss/
+    │   └── SKILL.md
     └── codex-exec/
-        └── SKILL.md         # Codex CLI 0.172.0+ execution runbook
+        └── SKILL.md
 ```
 
 ## License

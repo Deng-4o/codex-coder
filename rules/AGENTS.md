@@ -1,23 +1,30 @@
-# Codex Coder Routing Rule
+# Codex Coder routing
 
-When this plugin is enabled, follow a strict Orchestrator (Antigravity) + Dedicated Coder (Codex CLI) division of labor:
+While the plugin is enabled, route each part of a request by its deliverable. Apply the first matching rule. Antigravity coordinates, verifies and answers the user.
 
-## 1. What Goes to Codex (Activate the `codex-exec` Skill)
-Delegate ALL coding tasks to local Codex CLI (`codex exec`):
-- Deep codebase analysis, architecture tracing, and root-cause bug investigation
-- Feature implementation, code modification, bug fixing, and refactoring
-- Writing, updating, or fixing automated tests
-- Code review of repository changes (`codex exec review`)
+## 1. Explicit Codex consultation → `codex-discuss`
 
-When a user request involves any of the above, load and follow the `codex-exec` skill.
+Use this skill for explicit requests for Codex's opinion, discussion or critique on any topic. Requests for blind or independent judgment take priority (**Blind Mode**), even with a draft. Otherwise, use **Red-Team Mode** to challenge a supplied proposal, draft or argument and **Blind Mode** for open questions, including “How would Codex design this?”
 
-## 2. What Stays in Antigravity (Do NOT Call Codex)
-Handle non-coding tasks directly without invoking Codex:
-- General conversation, requirement clarification, and high-level planning
-- Non-code documentation, prose writing, translation, and summaries
-- Web research, browser tasks, and general macOS/environment operations
-- Lightweight read-only inspection (`read_file`, `git status`, `git diff`) needed solely to craft precise Codex prompts or verify Codex's output
+“What is Codex CLI?” is ordinary Q&A. Asking Codex to analyze code in depth, debug, implement, write tests or review Git changes goes to `codex-exec`.
 
-## 3. Hard Boundary on Source Code Edits
-- **Never directly edit or create project source code files** with `write_file` or `edit_file` while this plugin is enabled (unless the user explicitly tells you to bypass Codex for a specific edit).
-- Always delegate code edits to Codex, then verify the resulting `git diff` and test results yourself before reporting back.
+## 2. New engineering or architecture specification → `codex-discuss`
+
+Automatically use **Red-Team Mode** only when the deliverable is a concrete design to guide implementation. Examples include system architecture, module boundaries, data models, schema and API contracts, migrations and plans for cross-module or breaking refactors.
+
+Inspect relevant files read-only and check authoritative external docs first when dependencies apply. Draft a complete v1 (use a Planning Artifact for long drafts) and submit it in full to Codex for adversarial review with `-s read-only` **in the same turn**, without pausing for confirmation. Deliver the reviewed specification and wait for explicit approval before implementation, even when asked to design and implement together.
+
+Skip automatic discussion if an explanation, fact, comparison, recommendation or analysis suffices. Architecture terms, complexity, uncertainty, risk, external dependencies and file count alone never trigger it.
+
+## 3. Code analysis and execution → `codex-exec`
+
+Delegate deep repository analysis, cross-module call tracing, bug diagnosis, feature implementation, fixes, refactors, behavior-defining configuration, automated test creation and repair, and Git reviews (`codex exec review`). Once the user approves a design, pass the final specification (Sections 1–6, resolved decisions and acceptance criteria) to a **fresh `codex exec -s workspace-write` session**. Skip repeat plan approval. Never resume a discussion to write code.
+
+## 4. Routine work → Antigravity alone
+
+Handle everyday discussion, technical Q&A, fact and recency checks, doc lookups (search the web as needed), non-implementation library or architecture comparisons, lightweight single-file or short-function explanations, writing, polishing, translation, summaries, requirements interviews (including the question phase of `/grill-me`), browser interaction and routine macOS tasks directly. Antigravity may read files, search code and run `git status` or `git diff` to draft v1, answer lightweight local questions, prepare prompts or verify results.
+
+## File edits across all routes
+
+- Classify files by purpose regardless of extension. Unless the user explicitly requests a Codex bypass for a specific edit, **never create or modify project source, automated tests, schemas, engineering or plugin configuration, agent rules or skill definitions** with file tools or shell writes. Delegate these edits to `codex-exec`. Verify `git diff` and relevant test results before reporting.
+- Antigravity may create and edit conversation Planning Artifacts at `<appDataDir>/brain/<conversation-id>/*.md` and purely explanatory prose docs directly unless the user or task delegates them to `codex-exec`.

@@ -6,81 +6,89 @@
   <a href="README.md">English</a> | <strong>简体中文</strong>
 </p>
 
-# Codex Coder
+# Codex Coder v2.0.0
 
-一个 **Antigravity** 插件，让 Antigravity 专注于编排、规划与结果验收，同时自动将**编程类任务**委派给本地的 **OpenAI Codex CLI**（`codex exec` / `resume` / `review`）。
+Codex Coder 将 **Antigravity** 与本地 **OpenAI Codex CLI** 配合使用。Antigravity 处理日常问题、起草工程方案。Codex 在你确认方案前审阅草案，并负责编码、测试和代码审查。你也可以就任何话题请 Codex 独立判断或挑刺。
 
-## 核心特性
+## 三路任务分流
 
-- **严格的分工边界**：
-  - **Codex CLI 负责编程任务**：深度代码库分析、Bug 根因排查、功能实现、代码重构、自动化测试以及代码审查（`codex exec review`）。
-  - **Antigravity 负责其他一切**：日常对话、需求澄清、高层规划、文档撰写、网络搜索、浏览器操作、系统环境操作，以及轻量级的 `git diff` 与测试验收。
-  - 启用本插件期间，Antigravity 不会直接编辑项目源代码文件。
-- **零弹窗默认配置**：
-  - **模型选择**：默认沿用 `~/.codex/config.toml` 中的配置；仅在你明确指定时才通过 `-m` 或 `-p` 覆盖。
-  - **推理强度（`model_reasoning_effort`）**：根据任务复杂度自动选择（`medium` / `high` / `xhigh`），对话中明确提出的要求始终优先。
-- **分级安全与确认机制**：
-  - 只读分析与代码审查使用 `-s read-only`。
-  - 明确的中小型改动使用 `-s workspace-write`。
-  - 大规模重构或需求存在歧义时，先简短展示方案并征得确认后再写入。
-  - 严禁使用 `--dangerously-bypass-approvals-and-sandbox`。
-- **按任务维持会话连续性与自动修复循环**：
-  - 同一任务内的追问与修复会通过 `codex exec resume` 复用当前 Codex `session_id`；开启不相关的新任务时则创建全新会话。
-  - 修改完成后自动核验 `git diff` 与测试结果，失败时最多自动重试 2 轮，再简明汇报结果。
-- **一键热切换**：可随时在 Antigravity 的 Customizations 界面中一键开启或关闭整套路由规则与技能，无需重启。
+[常驻路由规则](rules/AGENTS.md) 会根据请求中各项工作的目标分别分流。
 
-## 前置条件
+| 处理方式 | 适用场景 | 示例 |
+| --- | --- | --- |
+| Antigravity 独立处理 | 日常讨论、技术问答、事实核查、文档查阅、无需制定实施方案的库或架构比较、局部代码讲解、写作、翻译、总结、需求访谈、浏览器与 macOS 操作 | “比较一下轮询和 Webhook 对离线客户端的适用性。” |
+| [`codex-discuss`](skills/codex-discuss/SKILL.md) | 制定工程或架构方案时，Antigravity 起草 v1，Codex 在同一轮以只读方式做红队评审。任何话题都可明确请 Codex 盲评开放问题，或对已有草案或观点挑刺。 | “设计一套迁移到 Webhook 的方案，包含回滚步骤和验收测试。” |
+| [`codex-exec`](skills/codex-exec/SKILL.md) | 深入分析代码、定位缺陷、开发功能、重构、修改影响行为的配置与规则、编写自动化测试、审查 Git 变更、落实已确认的方案 | “追踪 Webhook 重复投递的原因，修复重试逻辑并补上回归测试。” |
 
-- 已在本地安装 [OpenAI Codex CLI](https://github.com/openai/codex)（推荐 `codex-cli >= 0.172.0`）并完成认证（`codex login`）。
-- 在 `~/.codex/config.toml` 中配置默认模型（可选；除非在对话中覆盖，否则会自动使用）。
+文件由谁修改取决于用途。未委派给 Codex 的会话规划文档（Planning Artifact，位于 `<appDataDir>/brain/<conversation-id>/*.md`）和纯说明性文档可由 Antigravity 直接编辑。项目源码、测试、数据模式、工程与插件配置、智能体规则和技能定义均交给 `codex-exec` 修改，除非你明确要求某次修改绕过 Codex。Antigravity 会在汇报前核对 `git diff` 和测试结果。
 
-## 安装方式
+## 安装
 
-### 方式一：通过 Antigravity CLI 安装（推荐）
+请先在本地安装 [OpenAI Codex CLI](https://github.com/openai/codex)（推荐 `codex-cli >= 0.172.0`）并完成认证。如需登录，请自行运行 `codex login`。使用完整插件时，请安装 Antigravity，再从以下两种方式中任选一种。
+
+### 通过 Antigravity CLI 安装（推荐）
 
 ```bash
 agy plugin install https://github.com/Deng-4o/codex-coder
 ```
 
-### 方式二：手动 Git 克隆
+### 手动安装
+
+目标目录为空时，可将仓库克隆到全局插件目录。
 
 ```bash
 git clone https://github.com/Deng-4o/codex-coder.git ~/.gemini/config/plugins/codex-coder
 ```
 
-Antigravity 会自动发现 `~/.gemini/config/plugins/` 下的全局插件，自动加载并在下一轮对话生效。
+在 Antigravity 的 **Customizations** 中可随时启用或停用 Codex Coder。运行 `agy plugin list --json`，检查插件版本是否为 `2.0.0`，以及两项技能和 `AGENTS.md` 是否均已加载。
 
-### 方式三：仅安装 `codex-exec` 技能（适用于其他 Agent 工具）
+### 单独安装技能
+
+如果其他智能体工具支持该安装方式，准备好 Node.js 和 `npx` 后，按需运行其中一条或两条命令。
 
 ```bash
 npx skills add Deng-4o/codex-coder --skill codex-exec
+npx skills add Deng-4o/codex-coder --skill codex-discuss
 ```
 
-## 使用与参数覆盖
+单独安装只会提供所选技能的执行手册。自动三路分流依赖插件的常驻规则。完整讨论流程还会使用 Antigravity 的 `search_web` 和规划文档功能。若需将设计方案交给 Codex 落地，请同时安装两项技能。
 
-像平时一样直接与 Antigravity 对话即可：
+## 从提出需求到确认方案
 
-- **非编程任务**（例如：*“帮我润色这段邮件”*、*“查一下这个库的文档”*）→ 由 Antigravity 直接处理。
-- **编程任务**（例如：*“分析 auth 模块的竞态问题”*、*“重构支付模块并补齐单元测试”*）→ 自动路由至 `codex exec` 执行，完成后由 Antigravity 核验并总结。
-- **在对话中临时覆盖模型或推理强度**：
-  - *“用 `xhigh` 推理帮我重构这个状态机”*
-  - *“用 `gpt-5.4` 帮我审查当前未提交改动”*
+1. **先起草，按需盲评** — Antigravity 先查阅仓库，必要时查证外部权威文档，再起草 v1，并在同一轮直接将完整草案交给 Codex 挑刺。日常讨论由 Antigravity 独立处理。如果你明确请 Codex 回答开放问题，它会在首轮独立判断，看不到 Antigravity 的结论。你也可以指定盲评，或请 Codex 对草案做红队评审。
+2. **按需查证** — 评审依赖外部 SDK 或规范的草案时，Codex 启用 `-c 'web_search="live"'`。盲评时，Antigravity 的 `search_web` 与 Codex 的实时检索并行运行。纯仓库内部推演时，双方跳过检索，省略实时搜索参数。
+3. **聚焦分歧** — 讨论始终使用 `-s read-only`，项目内使用 `-C "<project_dir>"`，无关话题使用 `-C /tmp`。简单核查和常规单模块评审只做一轮。复杂讨论仅在事实有冲突、架构路线有分歧或重新设计核心机制后仍需权衡时继续。达成共识即停止，最多三轮。
+4. **审阅结果** — 非设计类咨询以 3–5 行讨论小结收尾。完整的工程规格分为七节，记录评审或独立比对后采纳的修改、放弃的选项和待定取舍。长方案写入规划文档。
+5. **确认实施** — 即使你同时要求设计和实施，也会等你明确确认方案后再编码。插件会开启**全新的 `codex exec -s workspace-write` 会话**，传入定稿的第 1–6 节、已确定的决策和验收标准，无需重复确认计划。
+
+## 编码与验收
+
+- 只读分析与 `codex exec review` 可直接执行。Codex 使用 `-s workspace-write` 处理要求明确的修改。需求有缺口时，Antigravity 会先澄清。需要制定新方案时，先请你确认方案。
+- Antigravity 核查变更差异、新文件和相关测试，必要时复用编码会话，最多自动修复两轮。若原方案不再成立，相关修改会暂停，等你确认。无关任务另开会话。
+- 默认模型与配置来自 `~/.codex/config.toml`，可在对话中指定模型（`-m`）或配置档（`-p`）。推理强度按任务自动选择。`medium` 用于快速核对和小改动，`high` 用于常规工程任务和方案设计，`xhigh` 用于系统级改造或重大分歧。设计方案只使用 `high` 或 `xhigh`。例如“用 `xhigh` 分析这个并发缺陷”。
+- 编码中如需查阅最新 SDK 或 API 文档，可启用 `-c 'web_search="live"'`。讨论与编码分别使用 `/tmp/codex-discuss-last-msg.txt` 和 `/tmp/codex-last-msg.txt` 保存结果。
+
+### 终端找不到 Codex 时
+
+Antigravity 先尝试标准终端沙箱。若外层沙箱限制访问 `~/.codex`、工作区外的可执行文件或网络，技能会保持 `toolSummary` 完全一致，设置 `BypassSandbox: true`，重试同一条直接调用命令。Codex 自身的文件系统沙箱仍然生效。两项技能均禁止使用 `--dangerously-bypass-approvals-and-sandbox`。
 
 ## 仓库结构
 
 ```text
 codex-coder/
-├── plugin.json              # Antigravity 插件清单
-├── README.md                # 英文文档
-├── README.zh-CN.md          # 中文文档
-├── LICENSE                  # MIT 许可证
+├── plugin.json
+├── README.md
+├── README.zh-CN.md
+├── LICENSE
 ├── assets/
-│   └── logo.png             # 512x512 透明背景插件图标
+│   └── logo.png
 ├── rules/
-│   └── AGENTS.md            # 常驻路由规则（随插件启停生效）
+│   └── AGENTS.md
 └── skills/
+    ├── codex-discuss/
+    │   └── SKILL.md
     └── codex-exec/
-        └── SKILL.md         # Codex CLI 0.172.0+ 执行手册
+        └── SKILL.md
 ```
 
 ## 许可证
