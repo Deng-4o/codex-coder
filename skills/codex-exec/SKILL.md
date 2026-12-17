@@ -22,7 +22,7 @@ For project work, confirm the directory with `git -C "<project_dir>" rev-parse -
 | New engineering or architecture specification needed, including major restructures or breaking schema or API changes | Route to `codex-discuss` for Antigravity's v1 and same-turn Codex red-team review. Get explicit approval before writing. If the skill is missing, say so and require a complete approved specification. |
 | Approved `codex-discuss` specification | Skip repeat plan approval. Start a **fresh `codex exec -s workspace-write` session** with approved Sections 1–6 and resolved decisions, then verify `git diff` and tests. |
 
-Unless the user explicitly requests a Codex bypass for a specific edit, delegate all changes to project source, automated tests, schemas, engineering or plugin configuration, agent rules and skill definitions to Codex. Verify `git diff` and test results yourself before reporting.
+Unless the user explicitly requests a Codex bypass for a specific edit, delegate all changes to project source, automated tests, schemas, engineering or plugin configuration, agent rules (except `AGENTS.md`) and skill definitions to Codex. Antigravity may directly create and edit `AGENTS.md` files unless the user or task explicitly delegates those edits to `codex-exec`. Verify `git diff` and test results yourself before reporting.
 
 ## 2. Model and reasoning effort
 

@@ -20,7 +20,7 @@ The [routing rule](rules/AGENTS.md) chooses a path for each part of a request.
 | [`codex-discuss`](skills/codex-discuss/SKILL.md) | For engineering and architecture specs, Codex gives Antigravity's v1 a read-only red-team review in the same turn. On any topic, ask Codex for a blind assessment of an open question or a critique of a draft or idea. | “Design a migration to webhooks with rollback steps and acceptance tests.” |
 | [`codex-exec`](skills/codex-exec/SKILL.md) | Deep code analysis, bug diagnosis, implementation, refactoring, behavior-defining configuration and rules, automated tests, Git reviews and approved designs | “Trace duplicate webhook deliveries, fix the retry logic and add a regression test.” |
 
-File purpose determines who edits it. Antigravity can edit Planning Artifacts at `<appDataDir>/brain/<conversation-id>/*.md` and purely explanatory docs unless delegated. It sends project source, tests, schemas, engineering and plugin configuration, agent rules and skill definitions to `codex-exec` unless you explicitly request a bypass for a specific edit. It checks `git diff` and test results before reporting.
+File purpose determines who edits it. Antigravity can directly create and edit `AGENTS.md` files, Planning Artifacts at `<appDataDir>/brain/<conversation-id>/*.md` and purely explanatory docs unless those edits are explicitly delegated to `codex-exec`. It sends project source, automated tests, schemas, engineering and plugin configuration, other agent rules and skill definitions to `codex-exec` unless you explicitly request a bypass for a specific edit. It checks `git diff` and test results before reporting.
 
 ## Installation
 

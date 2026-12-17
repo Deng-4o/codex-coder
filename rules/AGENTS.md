@@ -26,5 +26,5 @@ Handle everyday discussion, technical Q&A, fact and recency checks, doc lookups 
 
 ## File edits across all routes
 
-- Classify files by purpose regardless of extension. Unless the user explicitly requests a Codex bypass for a specific edit, **never create or modify project source, automated tests, schemas, engineering or plugin configuration, agent rules or skill definitions** with file tools or shell writes. Delegate these edits to `codex-exec`. Verify `git diff` and relevant test results before reporting.
-- Antigravity may create and edit conversation Planning Artifacts at `<appDataDir>/brain/<conversation-id>/*.md` and purely explanatory prose docs directly unless the user or task delegates them to `codex-exec`.
+- Classify files by purpose regardless of extension. Unless the user explicitly requests a Codex bypass for a specific edit, **never create or modify project source, automated tests, schemas, engineering or plugin configuration, agent rules (except `AGENTS.md`) or skill definitions** with file tools or shell writes. Delegate these edits to `codex-exec`. Verify `git diff` and relevant test results before reporting.
+- Antigravity may directly create and edit `AGENTS.md` files, conversation Planning Artifacts at `<appDataDir>/brain/<conversation-id>/*.md` and purely explanatory prose docs unless the user or task explicitly delegates them to `codex-exec`.

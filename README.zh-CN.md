@@ -20,7 +20,7 @@ Codex Coder 将 **Antigravity** 与本地 **OpenAI Codex CLI** 配合使用。An
 | [`codex-discuss`](skills/codex-discuss/SKILL.md) | 制定工程或架构方案时，Antigravity 起草 v1，Codex 在同一轮以只读方式做红队评审。任何话题都可明确请 Codex 盲评开放问题，或对已有草案或观点挑刺。 | “设计一套迁移到 Webhook 的方案，包含回滚步骤和验收测试。” |
 | [`codex-exec`](skills/codex-exec/SKILL.md) | 深入分析代码、定位缺陷、开发功能、重构、修改影响行为的配置与规则、编写自动化测试、审查 Git 变更、落实已确认的方案 | “追踪 Webhook 重复投递的原因，修复重试逻辑并补上回归测试。” |
 
-文件由谁修改取决于用途。未委派给 Codex 的会话规划文档（Planning Artifact，位于 `<appDataDir>/brain/<conversation-id>/*.md`）和纯说明性文档可由 Antigravity 直接编辑。项目源码、测试、数据模式、工程与插件配置、智能体规则和技能定义均交给 `codex-exec` 修改，除非你明确要求某次修改绕过 Codex。Antigravity 会在汇报前核对 `git diff` 和测试结果。
+文件由谁修改取决于用途。Antigravity 可直接创建和编辑 `AGENTS.md` 文件、会话规划文档（Planning Artifact，位于 `<appDataDir>/brain/<conversation-id>/*.md`）和纯说明性文档，除非你或任务说明明确要求将这些修改委派给 `codex-exec`。项目源码、自动化测试、数据模式、工程与插件配置、其他智能体规则和技能定义均交给 `codex-exec` 修改，除非你明确要求某次修改绕过 Codex。Antigravity 会在汇报前核对 `git diff` 和测试结果。
 
 ## 安装
 
